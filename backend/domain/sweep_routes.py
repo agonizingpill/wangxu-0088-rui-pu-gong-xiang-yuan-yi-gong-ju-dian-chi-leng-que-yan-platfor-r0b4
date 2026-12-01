@@ -8,6 +8,18 @@ from domain import evaluations, sweeps
 router = APIRouter(tags=["Cooling bench records"])
 
 
+@router.post("/packs/{code}/loads", status_code=201)
+def load(code: str, form: sweeps.LoadForm, actor=Depends(allow("operator", "admin"))):
+    with transaction() as conn:
+        return sweeps.record_load(conn, code, form, actor["username"])
+
+
+@router.get("/loads/{code}")
+def read_load(code: str, _actor=Depends(allow())):
+    with transaction() as conn:
+        return sweeps.load(conn, code)
+
+
 @router.post("/packs/{code}/cycles", status_code=201)
 def cycle(code: str, form: sweeps.CycleForm, actor=Depends(allow("operator", "admin"))):
     with transaction() as conn:
